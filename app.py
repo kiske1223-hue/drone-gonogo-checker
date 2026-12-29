@@ -44,13 +44,17 @@ def get_kp_index():
     """NOAA 실시간 지자기 Kp 지수 조회 (API 키 불필요)"""
     try:
         url = "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
-        res = requests.get(url, timeout=8)
+        res = requests.get(url, timeout=10, headers={"User-Agent": "Mozilla/5.0"})
         res.raise_for_status()
         data = res.json()
-        # 마지막 행이 가장 최신 데이터: [time_tag, Kp, a_running, station_count]
         latest = data[-1]
-        kp_val = float(latest[1])
-        time_tag = latest[0]
+        # 딕셔너리 또는 리스트 형식 모두 대응
+        if isinstance(latest, dict):
+            kp_val = float(latest.get("Kp", 0))
+            time_tag = latest.get("time_tag", "")
+        else:
+            kp_val = float(latest[1])
+            time_tag = latest[0]
         return kp_val, time_tag
     except Exception:
         return None, None
